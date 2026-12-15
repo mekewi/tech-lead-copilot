@@ -1,4 +1,11 @@
 from fastapi import FastAPI,HTTPException
+from pydantic import BaseModel
+
+class ProjectCreate(BaseModel):
+    name: str
+    repo_url: str
+    language: str
+    description: str | None = None
 
 app = FastAPI(title="Tech Lead Copilot")
 
@@ -48,3 +55,16 @@ def list_projects(
         results = [p for p in results if p["language"].lower() == language.lower()]
 
     return results[skip : skip + limit]
+
+@app.post("/projects")
+def create_project(project: ProjectCreate) -> dict:
+    new_id = max(projects.keys()) + 1 if projects else 1
+    new_project = {
+        "id": new_id,
+        "name": project.name,
+        "repo_url": project.repo_url,
+        "language": project.language,
+        "description": project.description,
+    }
+    projects[new_id] = new_project
+    return new_project
