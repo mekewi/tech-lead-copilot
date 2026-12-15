@@ -43,7 +43,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}     
 
 @app.get("/projects/{project_id}")
-def get_projects(project_id: int) -> dict:
+def get_projects(project_id: int) -> Project:
     project = projects.get(project_id)
     if project is None:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -54,7 +54,7 @@ def list_projects(
     skip: int = 0,
     limit: int = 10,
     language: str | None = None,
-) -> list[dict]:
+) -> list[Project]:
     results = list(projects.values())
 
     # Optional filter by primary language (case-insensitive)
